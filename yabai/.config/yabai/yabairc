@@ -24,6 +24,8 @@ yabai -m mouse_drop_action swap
 yabai -m rule --add app="^System Settings$" manage=off
 yabai -m rule --add app="^Calculator$" manage=off
 yabai -m rule --add app="^Ghostty" manage=off
+# Outlook spawns untitled helper windows when opening mail; tiling them reshuffles the layout.
+yabai -m rule --add app="^Microsoft Outlook$" title="^$" manage=off
 
 # Specific app rules
 yabai -m rule --add app="^Microsoft Teams" display=2 manage=on
