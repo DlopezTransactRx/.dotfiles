@@ -26,6 +26,8 @@ yabai -m rule --add app="^Calculator$" manage=off
 yabai -m rule --add app="^Ghostty" manage=off
 # Outlook spawns untitled helper windows when opening mail; tiling them reshuffles the layout.
 yabai -m rule --add app="^Microsoft Outlook$" title="^$" manage=off
+# DataGrip (JetBrains) spawns splash, dialog and popup windows; tile only project windows ("project – file").
+yabai -m rule --add app="^DataGrip$" title!=" – " manage=off
 
 # Specific app rules
 yabai -m rule --add app="^Microsoft Teams" display=2 manage=on
