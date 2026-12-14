@@ -6,8 +6,10 @@
 #   ci.sh branch-name <name>  normalize Dev/Prod shorthand to Development/Production
 #   ci.sh watch <branch>      watch CI on the newest commit of origin/<branch>,
 #                             open the finished run(s), list what changed
-#   ci.sh dev-check           verify this repo can take /promote Development
-#   ci.sh work-branch         switch to feature/dlopez, creating it from origin/Development
+#   ci.sh dev-check           verify this repo can take /promote Development;
+#                             prints FLOW=admin (Snowflake admin repos) or FLOW=feature
+#   ci.sh work-branch         FLOW=feature: switch to feature/dlopez, creating it from
+#                             origin/Development. FLOW=admin: switch to Development and pull
 #   ci.sh prod-check          list what Development -> Production would promote
 #   ci.sh pr-url <head> <base>  print the open PR URL for head -> base, if any
 set -euo pipefail
@@ -104,19 +106,42 @@ print_changes() {
   fi
 }
 
+# Snowflake admin repos use Development as their feature branch: commit there,
+# push, CI runs a plan, then PR Development -> Production. Matched by name, so a
+# new ras-snowflake-admin-* repo is picked up. The Modules repos are excluded
+# and keep the normal feature/dlopez flow.
+is_admin_repo() {
+  local name
+  name="$(repo_name)"
+  [[ "$(tr '[:upper:]' '[:lower:]' <<<"$name")" == *-modules ]] && return 1
+  [[ "$name" == ras-snowflake-admin-* || "$name" == SnowflakeWHAdministration* ]]
+}
+
 cmd_dev_check() {
-  # me.md says SnowflakeWHAdministration commits to Development, which conflicts
-  # with "never commit directly to Development". Blocked until that is settled.
-  if [[ "$(repo_name)" == "SnowflakeWHAdministration" ]]; then
-    echo "error: SnowflakeWHAdministration has no feature/dlopez flow yet; ask how this repo should promote to Development" >&2
-    exit 4
-  fi
   git fetch --quiet origin
   require_remote_branch Development
-  echo "WORK=feature/dlopez BASE=Development"
+  if is_admin_repo; then
+    require_remote_branch Production
+    echo "FLOW=admin WORK=Development BASE=Production"
+  else
+    echo "FLOW=feature WORK=feature/dlopez BASE=Development"
+  fi
 }
 
 cmd_work_branch() {
+  if is_admin_repo; then
+    # Uncommitted changes carry over; git refuses on conflict. --ff-only stops
+    # if local Development has diverged from origin instead of merging.
+    if [[ "$(git branch --show-current)" != "Development" ]]; then
+      if git rev-parse --verify --quiet refs/heads/Development >/dev/null; then
+        git switch Development
+      else
+        git switch --track origin/Development
+      fi
+    fi
+    git pull --ff-only --autostash origin Development
+    return
+  fi
   if [[ "$(git branch --show-current)" == "feature/dlopez" ]]; then
     echo "on feature/dlopez"
   elif git rev-parse --verify --quiet refs/heads/feature/dlopez >/dev/null; then

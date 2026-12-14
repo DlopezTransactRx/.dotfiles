@@ -41,11 +41,11 @@ When you need to ask me questions, ask them as a numbered list in plain text in 
 
 ## Development Preferences
 - All code being developed should be done in a local feature branch called 'feature/dlopez' unless stated otherwise.
-  - **Exception — `SnowflakeWHAdministration`:** work on the local `Development` branch instead. No `feature/dlopez` there; PRs always go `Development` -> `Production`.
+  - **Exception — Snowflake admin repos** (`SnowflakeWHAdministration` and every `ras-snowflake-admin-*` repo, except the Modules repos `ras-snowflake-admin-modules` and `SnowflakeWHAdministration-Modules`): work on the local `Development` branch instead. No `feature/dlopez` there; `Development` CI runs only a plan, and PRs always go `Development` -> `Production`.
 - When requesting coding to be done, never automatically commit changes. I like to review the unstaged changes.  I will explicitly tell the agent when to commit.
 ## My personal skills
 My personal skills live in my `dl` plugin (`~/.dotfiles/claude/.claude/skills/dl/`). Run each one as `/dl:<name>`. When I name one, with or without the `dl:` prefix, run that skill. It holds the full definition.
-1. **promote**: `Dev` commits on `feature/dlopez`, pushes, watches CI, and on success opens the PR to `Development`. `Prod` only creates the `Development` → `Production` PR and opens it.
+1. **promote**: `Dev` commits on `feature/dlopez`, pushes, watches CI, and on success opens the PR to `Development`. In Snowflake admin repos (not the Modules repos) it pulls and commits on `Development`, pushes, watches the plan CI, and on success opens the `Development` → `Production` PR. `Prod` only creates the `Development` → `Production` PR and opens it.
 2. **watchci**: watches CI on a branch (`Dev`, `Prod`, or any name), opens the finished run, and summarizes what changed.
 3. **handoff**: writes a copy-ready prompt so a fresh agent can pick up the current work. `hop` still triggers it.
 4. **issuestatus**: lists an issue's own unchecked boxes and "Done when" items, quoted exactly and checked against the code.
