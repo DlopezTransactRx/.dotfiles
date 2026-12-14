@@ -1,6 +1,6 @@
 ---
 name: promote
-description: Ship work up a level. "/promote Dev" commits the user's changes on feature/dlopez, pushes, watches CI, and on success opens a PR to Development (in Snowflake admin repos it commits on Development itself, pushes, watches the plan CI, and opens the Development → Production PR). "/promote Prod" only creates the Development → Production PR and opens it for the user to merge. Run ONLY when the user explicitly types /promote or asks to promote to Dev/Development or Prod/Production — never on your own, never because work looks finished.
+description: Ship work up a level. "/promote Dev" commits the user's changes on feature/dlopez, pushes, watches CI, and on success opens a PR to Development (in Snowflake admin repos it commits on Development itself, pushes, watches the plan CI, and opens the Development → Production PR). "/promote Prod" only creates the Development → Production PR and opens it for the user to merge. A bare /promote in a Snowflake admin repo means Dev. Run ONLY when the user explicitly types /promote or asks to promote to Dev/Development or Prod/Production — never on your own, never because work looks finished.
 argument-hint: "<Dev | Prod>"
 ---
 
@@ -14,7 +14,7 @@ The script is `~/.claude/skills/dl/scripts/ci.sh`. Run it from the repo root.
 - Admin (`FLOW=admin`): `ras-snowflake-admin-access`, `-platform`, `-security`, `-serviceaccounts`, `-users`, `SnowflakeWHAdministration`, and any new `ras-snowflake-admin-*` repo.
 - Not admin: the Modules repos (`ras-snowflake-admin-modules`, `SnowflakeWHAdministration-Modules`). They keep the normal `feature/dlopez` flow.
 
-Normalize the argument with `ci.sh branch-name <arg>`. `Dev` means `Development` and `Prod` means `Production`. With no argument, or any other value, ask which.
+Normalize the argument with `ci.sh branch-name <arg>`. `Dev` means `Development` and `Prod` means `Production`. With no argument, run `ci.sh dev-check`: if it prints `FLOW=admin`, treat it as `/promote Development` and say so in one line; otherwise (including `FLOW=feature` or an error), ask which. With any other value, ask which.
 
 ## /promote Development
 
