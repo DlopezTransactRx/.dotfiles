@@ -1,12 +1,22 @@
 ---
 name: handoff
-description: Write a handoff prompt that lets a fresh agent pick up the current work with no other context. Use when the user types /handoff, $handoff, or handoff (or the old /hop, $hop, or hop), or asks for a "handoff prompt", or to "transfer this to another agent/session".
+description: Write a handoff prompt that lets a fresh agent pick up the current work with no other context. Use when the user types /handoff, $handoff, or handoff (or the old /hop, $hop, or hop), or asks for a "handoff prompt", or to "transfer this to another agent/session". Also use when the user says "read my latest handoff", "load the handoff", or "pick up from the handoff", usually right after /clear.
 argument-hint: "[who it's for or what to focus on]"
 ---
 
 # handoff — Handoff prompt
 
 Write one self-contained prompt that a new agent can act on cold. The receiver has not seen this conversation. It may be a subagent or background job that does not load the user's rules. Everything it needs goes in the prompt.
+
+## Loading a saved handoff
+
+If the user asks to read, load, or pick up from a handoff, don't write a new one. Read `~/.claude/handoffs/latest.md` (or the dated file they name) and:
+
+1. Check it matches the current repo or task. If it looks like a different session's work, list the newest dated files and ask which one.
+2. Re-check the state it describes (branches, PRs, issues, CI).
+3. Recap in a few lines: the goal, what's done, what's next, and anything that changed since it was written. Then wait for the user's go-ahead.
+
+Everything below is for writing a handoff.
 
 ## Gather first (read-only)
 
@@ -38,7 +48,8 @@ Don't write from memory alone. Check the current state:
 ## Output
 
 - Put the prompt in ONE fenced code block so the user can `/copy` it. No commentary inside the block.
+- Save the same prompt, without the code fence, to `~/.claude/handoffs/<YYYYMMDD-HHMMSS>-<short-topic>.md`, then copy that file to `~/.claude/handoffs/latest.md`. Create the folder if it's missing. `latest.md` is overwritten every time; never delete the dated files.
 - Keep it under ~400 words unless the work genuinely needs more. Point to files instead of pasting them.
 - No PHI, secrets, or credentials in the prompt.
 - If an argument was given, write the prompt for that audience or focus.
-- After the block, one line: what the receiver will do first.
+- After the block, two lines: what the receiver will do first, then the dated file's path with "To continue here: type `/clear`, then say `read my latest handoff`."
