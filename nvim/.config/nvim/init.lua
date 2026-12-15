@@ -405,6 +405,7 @@ require('lazy').setup({
         { '<leader>m', group = '[M]ini' },
         { '<leader>a', group = '[A]I' },
         { '<leader>x', group = '[X] Trouble' },
+        { '<leader>G', group = '[G]itHub PRs' },
       },
     },
   },
@@ -1147,6 +1148,7 @@ require('lazy').setup({
   require 'kickstart.plugins.trouble',
   require 'kickstart.plugins.markdown-preview',
   require 'kickstart.plugins.live-preview',
+  require 'kickstart.plugins.octo', -- GitHub PR reviews (<leader>G)
 
   -- NOTE: The import below can automatically add your own plugins, configuration, etc from `lua/custom/plugins/*.lua`
   --    This is the easiest way to modularize your config.
