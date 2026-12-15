@@ -18,6 +18,7 @@ Don't write from memory alone. Check the current state:
 
 ## Prompt contents, in this order
 
+0. **Timestamp.** First line: `Written <YYYY-MM-DD HH:MM TZ>` (from `date`). Then one line telling the receiver every claim was true then but may have moved on, so re-check branches, PRs, issues and CI before acting on them.
 1. **Goal.** One or two sentences: what is being built or fixed, and why.
 2. **Where things are.** The repos with absolute paths, branches, and the issue/PR URL. Say whether changes are committed, pushed, or unstaged.
 3. **Done so far.** Facts only, with file paths. What's verified and how (test run, plan output, CI URL).
@@ -32,6 +33,7 @@ Don't write from memory alone. Check the current state:
    - Any repo-specific rule from that repo's CLAUDE.md or `Projects/PATTERNS.md` that applies.
 7. **Gotchas.** Anything that already bit this session, in one line each.
 8. **Done when.** Concrete, checkable finish conditions.
+9. **Suggested skills.** The skills the receiver should load with the Skill tool, by exact name (e.g. `dl:watchci`, `ras-dev-toolkit:backfill-worker`), each with one line on when to use it. Only list skills that exist in this session's skill list.
 
 ## Output
 

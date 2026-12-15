@@ -41,11 +41,11 @@ When you need to ask me questions, ask them as a numbered list in plain text in 
 
 ## Development Preferences
 - All code being developed should be done in a local feature branch called 'feature/dlopez' unless stated otherwise.
-  - **Exception — `SnowflakeWHAdministration`:** work on the local `Development` branch instead. No `feature/dlopez` there; PRs always go `Development` -> `Production`.
+  - **Exception — Snowflake admin repos** (`SnowflakeWHAdministration` and every `ras-snowflake-admin-*` repo, except the Modules repos `ras-snowflake-admin-modules` and `SnowflakeWHAdministration-Modules`): work on the local `Development` branch instead. No `feature/dlopez` there; `Development` CI runs only a plan, and PRs always go `Development` -> `Production`.
 - When requesting coding to be done, never automatically commit changes. I like to review the unstaged changes.  I will explicitly tell the agent when to commit.
 ## My personal skills
 My personal skills live in my `dl` plugin (`~/.dotfiles/claude/.claude/skills/dl/`). Run each one as `/dl:<name>`. When I name one, with or without the `dl:` prefix, run that skill. It holds the full definition.
-1. **promote**: `Dev` commits on `feature/dlopez`, pushes, watches CI, and on success opens the PR to `Development`. `Prod` only creates the `Development` → `Production` PR and opens it.
+1. **promote**: `Dev` commits on `feature/dlopez`, pushes, watches CI, and on success opens the PR to `Development`. In Snowflake admin repos (not the Modules repos) it pulls and commits on `Development`, pushes, watches the plan CI, and on success opens the `Development` → `Production` PR. `Prod` only creates the `Development` → `Production` PR and opens it.
 2. **watchci**: watches CI on a branch (`Dev`, `Prod`, or any name), opens the finished run, and summarizes what changed.
 3. **handoff**: writes a copy-ready prompt so a fresh agent can pick up the current work. `hop` still triggers it.
 4. **issuestatus**: lists an issue's own unchecked boxes and "Done when" items, quoted exactly and checked against the code.
@@ -59,6 +59,7 @@ My personal skills live in my `dl` plugin (`~/.dotfiles/claude/.claude/skills/dl
 12. **memory-palace**: turns a concept (or the one we're discussing) into a single ChatGPT image prompt: one vivid scene with numbered parts plus a legend explaining what each part represents.
 13. **learn-concept**: grills me with active-recall questions until I understand a concept, then turns the confirmed recap into a memory palace.
 14. **obsidian-todo**: adds an item to the bottom of my GTD to-do list (`EFFORT/GTD.md`) when I say "add this to my to-do list".
+15. **ste**: summarizes something in ASD-STE100 Simplified Technical English, 80% strict by default, or at a percentage I give (e.g. `/dl:ste 60`). With no argument it rewrites the last reply. With text, a question, or a PR, it summarizes that.
 
 
 ## Commit messages
