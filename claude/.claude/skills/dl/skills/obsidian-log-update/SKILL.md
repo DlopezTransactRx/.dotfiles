@@ -9,9 +9,7 @@ Append an entry for the work just completed to today's Obsidian daily note, matc
 
 **Not for to-dos.** "Add this to my to-do list" means an open loop, not finished work. That goes to `EFFORT/GTD.md` via the `obsidian-todo` skill, not the daily note.
 
-**Core principle:** The note is a scannable index, not documentation. Record **what changed, the git/CI trail, and any issue created** — then stop. Detail belongs in the PR, the issue, or a code comment; the log links to it. Never restate the conversation.
-
-**Size the entry to the work.** A small change (one commit, one PR, no issue) gets the 3-5 line [compact form](#compact-form-for-small-changes). Multi-part work gets the four sections, 20-40 lines of body. Past ~50 lines you are writing a report, not a log entry. See [Body](#body-a-10000-foot-view-not-a-write-up).
+**Core principle:** The note is a scannable index, not documentation. Every entry is **a short STE 80% summary, then the PRs, commits, and CI runs** — then stop. Detail belongs in the PR, the issue, or a code comment. Never restate the conversation. See [Body](#body-an-ste-80-summary-then-github).
 
 ## Locating the Vault and Today's Note
 
@@ -39,16 +37,15 @@ Entries are separated by `---` and open with a colored HTML header. Copy this sh
 # <span style="color:rgb(0, 112, 192)">TASK</span> [17:30] - Short Descriptive Title
 #task #topic1 #topic2 #ai-claude
 
-## SECTION HEADER
-Body content.
+STE 80% summary of the work.
+
+## GITHUB
+PRs, commits, and CI runs.
 ```
 
-**Heading levels:** the entry title is the only `#` in the entry. Every section heading inside
-the entry — `## WHAT CHANGED`, `## GIT`, `## PRs`, `## ISSUES CREATED`, `## WATCH OUT`, and any
-other — starts with `##`, so it nests under the entry in Obsidian's outline. This applies to
-entries built from the `<vault>/@TEMPLATES/` templates too: the template already supplies the
-`#` title line, so anything you add below it is `##` or deeper. Never write a body section as a
-bare `#`.
+**Heading levels:** the entry title is the only `#` in the entry. `## GITHUB`, and any section a
+`<vault>/@TEMPLATES/` template needs, starts with `##` or deeper, so it nests under the entry in
+Obsidian's outline. Never write a body section as a bare `#`.
 
 ### Entry Types
 
@@ -172,119 +169,71 @@ Resolve it by answering "what am I?" and reducing to one word:
 - Entries the user writes by hand carry no `#ai-` tag. Never add one to an existing entry you
   did not write.
 
-## Body: A 10,000-Foot View, Not a Write-Up
+## Body: An STE 80% Summary, Then GITHUB
 
-**The entry is a scannable index of what happened, not documentation of it.** Size it to
-the work: **3-5 lines** for a small change, **20-40 lines** for multi-part work. If it runs
-past ~50, you are writing a report — cut it.
-
-Detail does not belong here. It belongs where someone will act on it: a code comment at the
-site, the PR body, or an issue. The log's job is to say *what changed and where to look*, so
-future-you can re-enter the work in thirty seconds.
-
-### Plain language in `## WHAT CHANGED`
-
-Write it the way you would tell a colleague who has never seen the system. **Plain talk, no
-analogies.**
-
-- **Open with one plain sentence** that says what is true now, at 10,000 feet.
-- Then short bullets: a bold plain label, then everyday words. Short sentences, one idea each.
-- **No identifiers in this section** - no role, table, schema, file, variable, or resource names,
-  no privilege lists, no counts of grants. Say what the thing does for people ("each environment
-  has its own pool for running ML containers"), not what it is called. The exact names live in
-  the commits and PRs, which `## GIT` and `## PRs` already link.
-- No analogies or metaphors. No *why* beyond a few words; the why is in the PR body.
+Every entry has the same two parts, whatever its size:
 
 ```markdown
-## WHAT CHANGED
-The data science team's ML pipelines now have their own access in Snowflake.
-- **ML pipeline roles** - one role per environment (dev, stage, prod). Each can build and run ML work in the two ML project schemas in CPE, and nowhere else.
-- **Pipeline login** - a dev service account for the ML GitHub repo. It has no password or key; only that repo's GitHub Actions can sign in with it.
+Snowflake now sends an email to the admins about failed logins. The alert has two triggers:
+
+1. One user fails to log in again and again.
+2. One address fails to log in as several different users.
+
+The alert runs every hour. It reports each user or address no more than one time per day. The change is in production.
+
+## GITHUB
+**PRs**
+- [#49](https://github.com/transactrx/ras-snowflake-admin-platform/pull/49) Development -> Production (MERGED)
+
+**Commits**
+- `abc1234` Add failed-login alert
+
+**CI**
+- [PROD APPLY - run 49639147008](https://github.com/transactrx/ras-snowflake-admin-platform/actions/runs/49639147008) success - 1 added, 0 changed, 0 destroyed
 ```
 
-`## GIT` and `## PRs` keep their exact commit hashes, PR numbers, links, and plan/apply counts.
-Plain language applies to `## WHAT CHANGED` (and the compact form's sentence), not to the links.
+### Part 1: the summary
 
-### Compact form for small changes
+Read the `ste` skill (`../ste/SKILL.md`, next to this skill's folder) and write the summary with
+its **80** band and its "Write it" rules. That file owns the STE rules; do not work from memory.
 
-Use it when the work is **one commit, one PR, and no issue**: a user added or disabled, a
-flag flipped, a one-file fix. Four headers over four bullets is just scaffolding. Write one
-sentence on the outcome, then the links:
+These points apply in the log and override `ste` where they differ:
 
-```markdown
-Disabled Carli Luebbert's Snowflake user. The user and grants are kept, so it can be re-enabled.
-- [#1069](url) Development -> Production (MERGED) · `8db4140`
-- [PROD APPLY - run <id>](url) success - 0 added, 1 changed, 0 destroyed
-```
+- **Leave out the `STE 80%` label line.** It is for chat replies, not for the note.
+- **No header above it.** The summary starts directly under the tag line.
+- **Open with what is true now**, in one sentence.
+- **Use plain words, not identifiers.** No role, table, schema, file, or variable names. Say what
+  the thing does. The exact names live in the linked PRs and commits.
+- **State the deploy result in one sentence when CI ran**, for example "The change is in
+  production" or "The production apply failed." Never claim a deploy you did not check.
+- **Link any issue** the work created, closed, or worked on, in the sentence that mentions it.
+- **Keep it short.** A small change is 1-3 sentences. Multi-part work is about 15 lines at most.
 
-- No section headers.
-- The commit hash goes on the PR line instead of in a `## GIT` section.
-- Link only the **last** CI run that matters. That's the apply once it has run, otherwise the
-  plan. Once the apply has succeeded, the plan link adds nothing.
-- Leave out the routine branch mechanics (fast-forwards, a recreated branch). Mention one
-  only when it changed what shipped.
+A TODO entry keeps its `- [ ]` checklist. Write the items in STE 80%.
 
-If the work has a second PR, an issue, or a step that needs its own line, use the four
-sections instead.
+### Part 2: `## GITHUB`
 
-### The default four sections
+**Only PRs, commits, and CI runs go here.** No branch mechanics or issues.
 
-Use these for multi-part work, unless the work genuinely doesn't fit. Same order every time, so entries are
-scannable at a glance:
+- **PRs** - one line each, in the form under [Linking PRs and Issues](#linking-prs-and-issues).
+- **Commits** - one line each: the short hash in backticks, then the commit subject exactly as
+  written. Get them from `git log --oneline`, never from memory. List the commits this work made,
+  not the merge commits or other people's commits.
+- **CI** - one line per run that matters: the run link, the result, and the plan/apply counts when
+  it is Terraform. Once an apply has succeeded, leave out its plan. Always include a failed run
+  that changed what shipped. Get the result and counts from `gh run view`, never from memory.
+- Two or more repos: start each line with the repo name.
+- Drop the **PRs**, **Commits**, or **CI** label when it has no lines. Drop the whole section when
+  the work has none of them, such as a meeting or pure research.
 
-```markdown
-## WHAT CHANGED
-One plain sentence on what is true now.
-- **Plain label** - one or two lines in everyday words. What it does now, not how it was built.
+### Do not add
 
-## GIT
-- `abc1234` commit subject
-- Pushed to `<branch>` (note anything surprising, e.g. branch recreated)
-
-## PRs
-- [#N](url) title, head -> base (STATE)
-- [PLAN - run <id>](url) success - 12 to add, 0 to change, 0 to destroy
-
-## ISSUES CREATED
-- [#N](url) title - one line on what it holds
-```
-
-Drop a section that has no content. Add at most one extra (`## VERIFICATION` for a screenshot)
-and only when it carries something the four cannot.
-
-**Never add `## NEXT STEPS`**, an open-items list, or follow-up bullets anywhere in the entry. The
-log records what was done. An open loop goes to the GTD list (`obsidian-todo` skill) or into an
-issue - not into the daily note.
-
-### Rules
-
-- **One or two lines per bullet.** A bullet that needs a paragraph is a link to an issue.
-- **A table only when comparing** across environments, files, or before/after. Not to hold
-  prose.
-- **No code or SQL blocks.** A query worth keeping goes in the issue or the PR; the log links
-  to it. Exception: a single short line that *is* the finding (a renamed object, a corrected
-  value).
-- **Always include the workflow result** when CI ran — the run link plus the plan/apply
-  counts (`164 to add, 0 to change, 0 to destroy`). That one line is what future-you checks
-  first.
-- **Link every PR and issue** — see [Linking PRs and Issues](#linking-prs-and-issues).
-- **Push detail outward, then link to it.** Instead of explaining a trap in the log, put it in
-  the issue and write "full detail in #981". If it has no home yet, that is a signal to create
-  one.
-- **Leave room for screenshots.** The user pastes `![[Pasted image ....png]]` after the fact.
-  Never fabricate image links.
-
-### When a `## WATCH OUT` earns its place
-
-Only for a trap that has **no other home** — nothing tracked it, no code comment marks it, no
-issue covers it. Then: **one or two lines, maximum.** If you find yourself writing three
-bullets of caveats, open an issue and link it instead.
-
-### Do not write these
-
-`## PROBLEM`, `## ROOT CAUSE`, `## FIX`, `## WHY`, `## EXECUTED`, `## ALSO FOUND`, `## NEXT STEPS`,
-`## TODO`, `## FOLLOW UP`, or a narrative of the reasoning. They pull the entry toward a write-up. The *what* and the *where* are the
-deliverable; the *why* lives in the commit message and PR body, which the log already links.
+- Any other section: `## WHAT CHANGED`, `## PROBLEM`, `## ROOT CAUSE`, `## FIX`, `## WHY`,
+  `## WATCH OUT`, `## NEXT STEPS`, `## TODO`, `## FOLLOW UP`. A template's own sections are the
+  one exception.
+- Open loops or follow-up bullets. They go to the GTD list (`obsidian-todo` skill) or an issue.
+- Code or SQL blocks, analogies, or a narrative of the reasoning.
+- Image links. The user pastes `![[Pasted image ....png]]` after the fact.
 
 ### The user may append to an existing stub
 
@@ -322,31 +271,19 @@ reply — never fabricate a URL.
 
 ### Format
 
-Group them under a `## PRs` header (or `## PROD PRS` when they are the promotion pair). Two
-shapes are already in use — match whichever fits:
+PRs go under **PRs** in `## GITHUB`:
 
 ```markdown
-## PRs
 - [#199](https://github.com/transactrx/ras-datawarehouse-reference-data/pull/199) feature/dlopez -> Development (MERGED)
 - [#200](https://github.com/transactrx/ras-datawarehouse-reference-data/pull/200) Development -> Production (OPEN)
 ```
 
-```markdown
-## PRs
-[PR - PROD - Fix Clinical Plus SA Role](https://github.com/transactrx/SnowflakeWHAdministration/pull/978)
-```
-
 Rules:
 
-- Use the `#<number>` + branch-arrow form when the branch flow is the point (a
-  Development → Production promotion). Use the descriptive-label form when *what the PR does*
-  is the point.
-- Always append the state — `(OPEN)`, `(MERGED)`, `(CLOSED)`, `(DRAFT)` — on the numbered form.
+- Always append the state — `(OPEN)`, `(MERGED)`, `(CLOSED)`, `(DRAFT)`.
   State captured at write time is a fact about that moment; do not go back and update it.
 - One line per PR. A promotion pair is two lines, never one line with two links.
-- Issues follow the same shape: `[#42](url) short title (CLOSED)`.
-- Links to a failed or notable **workflow run** belong here too, labeled so they are not
-  mistaken for the PR itself, e.g. `[PROD APPLY - run 23017445986](url)`.
+- Issues are linked in the summary, not in `## GITHUB`: `[#42](url)`.
 - Do not nest a URL inside a URL. One `[label](url)` per line.
 
 ## Quick Reference
@@ -357,9 +294,9 @@ Rules:
 | 2 | `date "+%Y-%m-%d %H:%M"` → note filename + entry timestamp |
 | 3 | Read `<vault>/YYYY-MM-DD.md` to see today's existing entries |
 | 4 | Pick entry type + reuse existing tags + add `#<RepoName>` / `#ISSUE-<n>` when they apply + append your `#ai-<agent>` tag last |
-| 5 | `gh pr view ... --json url,state` for any PR touched → `## PRs` section |
-| 6 | Small change (one commit, one PR, no issue) → compact form. Otherwise the four sections: `## WHAT CHANGED`, `## GIT`, `## PRs`, `## ISSUES CREATED` |
-| 7 | Count the lines — 3-5 for compact, 20-40 for sections. Over ~50, cut it |
+| 5 | `gh pr view ... --json url,state` for any PR touched, `git log --oneline` for the commits, and `gh run view` for CI → `## GITHUB` |
+| 6 | Read `../ste/SKILL.md`, then write the summary in its 80 band, without the `STE 80%` label |
+| 7 | Add `## GITHUB` with PRs, commits, and CI runs only |
 | 8 | Append after the last entry (or fill in the user's stub) with `Edit` |
 | 9 | Tell the user what type/tags you chose so they can correct |
 
@@ -372,30 +309,28 @@ Rules:
 | Using the date from context | Run `date` — context dates drift |
 | Timestamp copied from an earlier entry | Use the current time; entries are chronological |
 | Inserting the entry at the top | Append at the bottom |
-| Writing a narrative of the chat | Record what changed + the git/CI trail, then stop |
-| Body runs 60+ lines | You wrote a report. Cut to 20-40; push detail to the PR or an issue |
-| Four section headers for a one-line change | Use the compact form: one sentence plus the PR and apply links |
+| Writing a narrative of the chat | Write the STE 80% summary + PRs, commits, and CI runs, then stop |
+| Summary runs past about 15 lines | You wrote a report. Cut it; push detail to the PR or an issue |
+| Writing the summary in STE from memory | Read `../ste/SKILL.md` and use its 80 band |
+| `STE 80%` label line in the note | Leave it out; it is for chat replies only |
+| Issues in `## GITHUB` | Link them in the summary. `## GITHUB` is PRs, commits, and CI runs only |
+| Omitting the CI result | Always include the run link + plan/apply counts under **CI** |
 | Linking both the plan and the apply run | Once the apply succeeded, link only the apply |
-| Explaining *why* at length in the log | The why lives in the commit message and PR body, both already linked |
-| Pasting SQL or code blocks | Put them in the issue or PR; the log links to them |
-| Three bullets of caveats under `## WATCH OUT` | Open an issue and link it; keep 1-2 lines max |
-| `## PROBLEM` / `## ROOT CAUSE` / `## FIX` headers | Use `## WHAT CHANGED` — those pull toward a write-up |
+| `## WHAT CHANGED`, `## GIT`, `## PRs`, or `## ISSUES CREATED` headers | Old format. Use the summary, then `## GITHUB` |
 | A `## NEXT STEPS` section or follow-up bullets | Leave them out. Open loops go to GTD (`obsidian-todo`) or an issue |
-| Role, table, file or privilege names in `## WHAT CHANGED` | Plain words for what it does; the names live in the linked commits and PRs |
-| An analogy or metaphor in the entry | Plain talk only |
-| Omitting the CI result | Always include the run link + plan/apply counts |
+| Role, table, file or privilege names in the summary | Plain words for what it does; the names live in the linked commits and PRs |
 | Appending a new entry when the user already wrote a matching stub | Fill in that entry's body; leave their header and tag line alone |
 | Inventing a new tag when one exists | Grep the vault first |
 | Omitting `#<RepoName>` when a repo was touched | Tag every repo the work touched, exact GitHub spelling |
 | Lowercasing or owner-prefixing the repo tag (`#snowflakewhadministration`, `#transactrx/repo`) | Repo name verbatim, no owner — `#SnowflakeWHAdministration` |
 | Omitting `#ISSUE-<n>` for an issue created or worked | Add one per issue, uppercase `ISSUE`, bare number |
-| Tagging a PR number as `#ISSUE-<n>` | Issues only; PRs live as links in the `## PRs` section |
+| Tagging a PR number as `#ISSUE-<n>` | Issues only; PRs live as links in `## GITHUB` |
 | Dropping the body hyperlink because the tag is there | Keep both — tag for search, link to click |
 | Omitting the `#ai-<agent>` tag | Every agent-written entry needs one, last on the tag line |
 | Versioning it (`#ai-opus5`, `#ai-claude-4`) | Family name only — `#ai-claude` |
 | Using the vendor (`#ai-anthropic`, `#ai-openai`) | Use the product — `#ai-claude`, `#ai-codex` |
 | Writing a bare `#199` with no link | Every PR/issue mention gets a `[label](url)` |
 | Hand-assembling a PR URL from memory | `gh pr view --json url` — or say it's unlinked |
-| Writing a body section as `# WHAT CHANGED` instead of `## WHAT CHANGED` | Only the entry title is `#`; every section under it is `##` |
+| Writing `# GITHUB` instead of `## GITHUB` | Only the entry title is `#`; every section under it is `##` |
 | Omitting the separator | Every entry starts with `---` on its own line |
 | Fabricating `![[Pasted image ...]]` links | Only the user adds screenshots |
